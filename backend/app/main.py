@@ -77,7 +77,8 @@ if _static_dir is not None:
     def serve_spa(full_path: str):
         if full_path.startswith("api/"):
             raise HTTPException(status_code=404, detail="API endpoint not found")
-        target = _static_dir / full_path
-        if full_path and target.is_file():
+        resolved_root = _static_dir.resolve()
+        target = (_static_dir / full_path).resolve()
+        if full_path and target.is_relative_to(resolved_root) and target.is_file():
             return FileResponse(str(target))
         return FileResponse(str(_static_dir / "index.html"))
